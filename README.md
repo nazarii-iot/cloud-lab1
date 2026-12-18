@@ -1,101 +1,24 @@
-﻿# Cloud Lab 1 — REST API Deployment
+# Лабораторна робота № 1. Розгортання застосунку в AWS
 
-## Description
+## Застосунок
 
-A REST API built with FastAPI and PostgreSQL.
-The application is containerized with Docker and can be started locally
-using Docker Compose.
+REST API на FastAPI приймає назви об’єктів і зберігає їх у PostgreSQL. Запит `POST /items` створює запис, `GET /items` повертає список записів, а `GET /health` перевіряє стан сервісу.
 
-## Technologies
+Для локального запуску API та PostgreSQL використано Docker Compose. В AWS запити надходять через Application Load Balancer до контейнера в Amazon ECS Fargate. База даних працює в Amazon RDS. GitHub Actions збирає образ, публікує його в Amazon ECR та оновлює сервіс ECS.
 
-- Python 3.12
-- FastAPI
-- Uvicorn
-- PostgreSQL 16
-- Docker
-- Docker Compose
-- Terraform (cloud infrastructure)
-- GitHub Actions (CI/CD)
+## Публічна адреса API
 
-## Project Structure
+Під час розгортання 18 жовтня 2026 року API мав адресу `http://cloud-lab1-alb-297340645.eu-north-1.elb.amazonaws.com`. Після нового розгортання адресу можна отримати командою `terraform -chdir=terraform output -raw api_url`.
 
-```text
-cloud-lab1/
-├── .github/
-│   └── workflows/
-├── app/
-│   ├── __init__.py
-│   └── main.py
-├── terraform/
-├── .gitignore
-├── compose.yaml
-├── Dockerfile
-├── README.md
-└── requirements.txt
-```
+## Локальний запуск
 
-## Run Locally
+З кореня проєкту виконайте команду `docker compose up -d --build`. Документація API доступна за адресою [http://localhost:8080/docs](http://localhost:8080/docs).
 
-Requirements: Docker Desktop and Docker Compose.
+## Структура проєкту
 
-Build and start the application:
-
-```powershell
-docker compose up --build -d
-```
-
-Check the containers:
-
-```powershell
-docker compose ps
-```
-
-Stop the containers:
-
-```powershell
-docker compose down
-```
-
-PostgreSQL data is stored in a named Docker volume and is preserved
-when containers are removed with `docker compose down`.
-Do not use `docker compose down -v` if you want to keep the data.
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | API welcome message |
-| GET | `/health` | Health check |
-| GET | `/items` | List stored items |
-| POST | `/items` | Create an item |
-| GET | `/docs` | Interactive Swagger documentation |
-
-## Example Request
-
-Create an item using `POST /items`:
-
-```json
-{
-  "name": "My first cloud item"
-}
-```
-
-Example response:
-
-```json
-{
-  "id": 1,
-  "name": "My first cloud item"
-}
-```
-
-## Local URLs
-
-- API: http://localhost:8080
-- Health check: http://localhost:8080/health
-- Swagger UI: http://localhost:8080/docs
-
-## Cloud Deployment
-
-Cloud infrastructure and CI/CD configuration will be documented here
-after they have been implemented and tested.
+- [app/main.py](app/main.py) містить обробники запитів і SQL-запити до PostgreSQL.
+- [requirements.txt](requirements.txt) містить залежності застосунку.
+- [Dockerfile](Dockerfile) описує збирання образу API.
+- [compose.yaml](compose.yaml) задає локальні сервіси API та PostgreSQL і том для даних.
+- [terraform/](terraform/) містить конфігурацію мережі, балансувальника, ECS, ECR та RDS.
+- [.github/workflows/deploy.yml](.github/workflows/deploy.yml) описує автоматичне розгортання через GitHub Actions.
